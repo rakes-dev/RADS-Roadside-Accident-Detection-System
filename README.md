@@ -1,173 +1,135 @@
-# RADS (Road Accident Detection System)
+# RADS (Roadside Accident Detection System)
 
-A Flask-based web application for real-time road accident detection using computer vision and YOLO object detection.
+A Flask web application for detecting road accidents from uploaded video using YOLO-based detection and MongoDB logging.
 
 ## Features
 
-- **Real-time Accident Detection**: Upload video files for automatic accident detection
-- **Multi-rule Detection Algorithm**: Uses 5 independent rules for robust accident detection
-- **Operator Dashboard**: Web interface for operators to upload and analyze videos
-- **SMS Alerts**: Automatic SMS notifications for detected accidents
-- **Database Logging**: Comprehensive logging of detections and alerts
-- **User Authentication**: Secure login system for operators
+- Video upload and accident detection
+- Operator login, registration, and dashboard
+- MongoDB logging for operators, detections, and alerts
+- SMS alert notifications via Fast2SMS
+- YOLO-based model inference using `model/detect.py`
 
-## Installation
-
-### Prerequisites
+## Requirements
 
 - Python 3.8+
-- MySQL (optional, SQLite fallback available)
+- MongoDB / MongoDB Atlas
+- `model/best.pt` YOLO weights file
 
-### Setup
+## Setup
 
-1. **Clone/Download the project**
+1. Clone the repository:
    ```bash
-   cd /path/to/rads
+   git clone <repository-url>
+   cd "RADS-Roadside Accident Detection System"
    ```
 
-2. **Install dependencies**
+2. Create and activate a virtual environment:
+   ```powershell
+   python -m venv venv
+   .\venv\Scripts\Activate.ps1
+   ```
+
+3. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Environment Configuration**
-   ```bash
-   cp .env.example .env
-   # Edit .env with your configuration
+4. Create a `.env` file in the project root with values such as:
+   ```env
+   MONGODB_URI=<your_mongodb_connection_string>
+   SECRET_KEY=<your_secret_key>
+   UPLOAD_FOLDER=uploads/videos
+   FAST2SMS_API_KEY=<your_fast2sms_api_key>
+   ALERT_PHONE_NUMBER=<recipient_phone_number>
    ```
 
-4. **Database Setup**
-   ```bash
-   python database.py  # Creates tables
-   ```
+5. Place the YOLO model weights at `model/best.pt`.
 
-5. **Model Setup**
-   - Place your trained YOLO model file as `model/best.pt`
-   - The model should be trained on vehicle detection
-
-## Configuration
-
-### Environment Variables
-
-- `SECRET_KEY`: Flask secret key (change in production)
-- `UPLOAD_FOLDER`: Directory for video uploads
-- `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`: MySQL database config
-- `FAST2SMS_API_KEY`: API key for SMS alerts
-- `ALERT_PHONE_NUMBER`: Phone number for accident alerts
-
-### Database
-
-The application supports both MySQL and SQLite:
-
-- **MySQL**: Set environment variables for MySQL connection
-- **SQLite**: Automatic fallback if MySQL is not available
-
-## Usage
-
-### Running the Application
+## Running the application
 
 ```bash
 python app.py
 ```
 
-Access the application at `http://localhost:5000`
+Then open `http://localhost:5000` in your browser.
 
-### API Endpoints
+## Database
 
-- `GET /`: Redirects to login
-- `GET/POST /login`: User authentication
-- `GET /dashboard`: Main dashboard (requires login)
-- `POST /analyze`: Upload and analyze video
-- `POST /send_alert`: Send SMS alert
-- `GET /logout`: Logout user
+The app uses MongoDB and expects a connection string in `MONGODB_URI`.
+The database name is `rads_db`, and indexes are created automatically on startup.
 
-### Detection Model
-
-The accident detection uses a multi-rule system:
-
-1. **Velocity Drop**: Sudden deceleration detection
-2. **Bounding Box Overlap**: Collision detection via IoU
-3. **Area Change**: Sudden size changes (spins/flips)
-4. **Abnormal Stop**: Unexpected stopping after high speed
-5. **Trajectory Deviation**: Sharp direction changes
-
-## Development
-
-### Project Structure
+## Project Structure
 
 ```
-rads/
-├── app.py                 # Main Flask application
-├── database.py           # Database connection and setup
-├── requirements.txt      # Python dependencies
-├── .env.example         # Environment configuration template
-├── model/
-│   ├── detect.py        # Accident detection logic
-│   └── best.pt          # YOLO model weights (not included)
-├── templates/           # Jinja2 templates
+.
+├── app.py                  # Main Flask application
+├── database.py             # MongoDB connection and initialization
+├── requirements.txt        # Python dependencies
+├── README.md               # Project documentation
+├── CLOUD_MONGODB_SETUP.md   # MongoDB setup notes
+├── data/                   # Example JSON logs and operator data
+│   ├── alert_logs.json
+│   ├── detection_logs.json
+│   └── operators.json
+├── flask_session/          # Flask session runtime storage (ignored)
+├── model/                  # Detection model code and weights
+│   ├── detect.py
+│   └── best.pt
+├── templates/              # Jinja2 templates
+│   ├── dashboard.html
 │   ├── index.html
 │   ├── login.html
-│   ├── register.html
-│   └── dashboard.html
-└── uploads/             # Video upload directory
-    └── videos/
+│   └── register.html
+├── uploads/                # Uploaded video files (ignored)
+│   └── videos/
+├── test_app.py             # Application tests
+└── test_registration.py    # Registration flow tests
 ```
 
-### Adding New Detection Rules
+## Environment variables
 
-Edit `model/detect.py` in the `AccidentDetector.process_frame()` method.
+- `MONGODB_URI`: MongoDB connection string
+- `SECRET_KEY`: Flask secret key
+- `UPLOAD_FOLDER`: Upload folder path (default `uploads/videos`)
+- `FAST2SMS_API_KEY`: Fast2SMS API key for SMS alerts
+- `ALERT_PHONE_NUMBER`: Destination phone number for alerts
 
-### Testing
+## Usage
+
+- `GET /` redirects to login or dashboard
+- `GET/POST /login` authenticates operators
+- `GET/POST /register` registers new operators
+- `GET /dashboard` shows the operator dashboard
+- `POST /analyze` uploads and processes a video
+- `POST /send_alert` sends an SMS alert and logs it
+- `GET /logout` logs out the operator
+
+## Testing
+
+Install pytest if needed:
 
 ```bash
-# Install test dependencies
 pip install pytest
-
-# Run tests
 pytest
 ```
 
-## Security Considerations
+## Notes
 
-- Change the default `SECRET_KEY` in production
-- Use HTTPS in production
-- Validate file uploads properly
-- Store API keys securely as environment variables
-- Implement rate limiting for API endpoints
+- `model/best.pt` is required for detection and is not included in the repository.
+- `.gitignore` excludes runtime files such as `venv/`, `uploads/`, `flask_session/`, `.env`, and logs.
+- The app uses MongoDB, not MySQL or SQLite.
 
-## Troubleshooting
+## Security
 
-### Common Issues
-
-1. **"ultralytics not installed"**
-   ```bash
-   pip install ultralytics
-   ```
-
-2. **"Model not found"**
-   - Ensure `model/best.pt` exists
-   - Check file permissions
-
-3. **Database connection errors**
-   - Verify MySQL credentials in `.env`
-   - Check if MySQL service is running
-
-4. **Video processing fails**
-   - Ensure OpenCV is properly installed
-   - Check video file format compatibility
-
-### Logs
-
-Check application logs for detailed error information. Logs are written to console by default.
+- Keep `.env` out of source control
+- Use a strong `SECRET_KEY`
+- Run behind HTTPS in production
+- Validate file uploads and limit file sizes
 
 ## Contributing
 
 1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
+2. Create a branch
+3. Make changes and add tests
+4. Open a pull request

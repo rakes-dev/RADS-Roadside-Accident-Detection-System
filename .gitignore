@@ -1,7 +1,35 @@
+# Python environment
 venv/
+
+# Python bytecode
 __pycache__/
 *.pyc
+
+# Environment variables and secrets
 .env
+
+# Runtime logs and databases
 flask_output.log
-*.db
+
+
+# Flask runtime session files
+flask_session/
+
+# Uploaded media files
 uploads/
+
+# Editor and OS artifacts
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Test caches
+.pytest_cache/
+
+# Temporary files
+*.tmp
+*.bak
+
+# Model output folders
+results/
+outputs/  
