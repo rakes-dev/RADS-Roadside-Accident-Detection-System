@@ -1,0 +1,11 @@
+Flask==3.1.3
+Flask-Session==0.8.0
+Werkzeug==3.1.7
+bcrypt==5.0.0
+requests==2.33.1
+opencv-python==4.10.0.84
+numpy==2.1.3
+ultralytics==8.3.40
+pymongo==4.16.0
+Pillow==11.0.0
+python-dotenv==1.0.1
